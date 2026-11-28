@@ -409,46 +409,6 @@
   </div>
 </div>
 
-<script>
-  const JERARQUIAS = {
-    "Comandante General": { rango: 1, tipo: "oficial" },
-    "Comandante Mayor": { rango: 2, tipo: "oficial" },
-    "Comandante": { rango: 3, tipo: "oficial" },
-    "Subcomandante": { rango: 4, tipo: "oficial" },
-    "Oficial Principal": { rango: 5, tipo: "oficial" },
-    "Oficial Inspector": { rango: 6, tipo: "oficial" },
-    "Oficial Ayudante": { rango: 7, tipo: "oficial" },
-    "Suboficial Mayor": { rango: 8, tipo: "suboficial" },
-    "Suboficial Principal": { rango: 9, tipo: "suboficial" },
-    "Sargento Primero": { rango: 10, tipo: "suboficial" },
-    "Sargento": { rango: 11, tipo: "suboficial" },
-    "Cabo Primero": { rango: 12, tipo: "suboficial" },
-    "Cabo": { rango: 13, tipo: "suboficial" },
-    "Bombero": { rango: 14, tipo: "bombero" }
-  };
-
-  const CARGO_ORDEN = { "Jefe de Cuerpo": 1, "Segundo Jefe": 2, "Cuerpo Activo": 3 };
-
-  const DEFAULT_DB = {
-    logo: "",
-    personal: [
-      { legajo: "101", nombre: "Carlos Gómez", cargo: "Jefe de Cuerpo", jerarquia: "Comandante", anioIngreso: 2006, antiguedad: 20, chofer: true },
-      { legajo: "102", nombre: "Martín Fernández", cargo: "Segundo Jefe", jerarquia: "Subcomandante", anioIngreso: 2010, antiguedad: 16, chofer: true },
-      { legajo: "103", nombre: "Roberto Díaz", cargo: "Cuerpo Activo", jerarquia: "Oficial Inspector", anioIngreso: 2013, antiguedad: 13, chofer: false },
-      { legajo: "104", nombre: "Jorge Paredes", cargo: "Cuerpo Activo", jerarquia: "Sargento Primero", anioIngreso: 2015, antiguedad: 11, chofer: true },
-      { legajo: "105", nombre: "Lucía Morales", cargo: "Cuerpo Activo", jerarquia: "Cabo Primero", anioIngreso: 2019, antiguedad: 7, chofer: false },
-      { legajo: "106", nombre: "Diego Quiroga", cargo: "Cuerpo Activo", jerarquia: "Bombero", anioIngreso: 2022, antiguedad: 4, chofer: true }
-    ],
-    presentes: {},
-    historial: [],
-    actividades: [{ id: 1, fecha: "12/11/2026", hora: "08:00:00", actor: "Sistema", detalle: "Sistema operativo iniciado." }],
-    moviles: [
-      { id: "m1", nombre: "Móvil 1 · Autobomba Pesada", estado: "servicio", motivo: "Operativo en guardia.", fuego: "Tanque 3000L, mangas 45mm y 63mm, lanzas, ERA.", auxilios: "Botiquín trauma, collarines, férulas." },
-      { id: "m2", nombre: "Móvil 2 · Unidad de Rescate", estado: "servicio", motivo: "Operativo en guardia.", fuego: "Extintores PQS y CO2, devanadera.", auxilios: "Tabla rígida, DEA, tubo de oxígeno." },
-      { id: "m3", nombre: "Móvil 3 · Forestal / Cisterna", estado: "fuera", motivo: "En taller por revisión de frenos.", fuego: "Mochilas forestales, batefuegos, motobomba.", auxilios: "Botiquín básico." }
-    ]
-  };
-
  <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
