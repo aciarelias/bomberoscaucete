@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#dc2626" />
+  <title>Bomberos Voluntarios de Caucete · San Juan</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0b1120; --card: #1e293b; --card2: #0f172a; --red: #dc2626;
+      --yellow: #facc15; --green: #22c55e; --blue: #38bdf8;
+      --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header {
+      background: linear-gradient(135deg, #7f1d1d, #dc2626);
+      padding: 12px 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.45);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .header-top { max-width: 960px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-cuartel {
+      width: 60px; height: 60px; border-radius: 50%; background: #fff;
+      padding: 3px; object-fit: contain; border: 2px solid var(--yellow); flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; line-height: 1.2; text-transform: uppercase; }
+    .brand small { display: block; color: #fef08a; font-weight: 600; font-size: 0.8rem; margin-top: 2px; }
+    .reloj {
+      background: rgba(0,0,0,0.35); display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-family: monospace; font-size: 0.82rem; margin-top: 4px; color: #fff;
+    }
+    .btn-admin-top {
+      background: rgba(15, 23, 42, 0.9); color: var(--yellow); border: 1.5px solid var(--yellow);
+      border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 0.85rem;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; flex-shrink: 0;
+    }
+    .btn-admin-top.logged { border-color: var(--green); color: #86efac; }
+    nav {
+      display: flex; background: var(--card2); border-bottom: 1px solid var(--border);
+      overflow-x: auto; position: sticky; top: 86px; z-index: 40;
+    }
+    nav button {
+      flex: 1; min-width: 95px; background: none; border: none; color: var(--muted);
+      padding: 13px 8px; font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      border-bottom: 3px solid transparent; white-space: nowrap;
+    }
+    nav button.active { color: var(--yellow); border-bottom-color: var(--red); background: rgba(220, 38, 38, 0.16); }
+    main { max-width: 960px; margin: 16px auto; padding: 0 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
+    h2, h3 { margin-top: 0; color: var(--yellow); }
+    label { display: block; margin: 10px 0 4px; font-weight: 600; font-size: 0.9rem; color: #cbd5e1; }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card2); color: #fff; font-size: 0.98rem;
+    }
+    .btn {
+      background: var(--red); color: #fff; border: none; padding: 12px 16px;
+      border-radius: 10px; font-weight: 700; font-size: 0.98rem; cursor: pointer; width: 100%; margin-top: 10px;
+    }
+    .btn-green { background: #16a34a; }
+    .btn-yellow { background: var(--yellow); color: #0f172a; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--muted); color: var(--text); }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; width: auto; margin-top: 0; }
+    .alert { padding: 12px; border-radius: 10px; margin-top: 10px; font-weight: 700; text-align: center; display: none; }
+    .alert.ok { background: rgba(34, 197, 94, 0.2); border: 1px solid var(--green); color: #86efac; display: block; }
+    .alert.err { background: rgba(220, 38, 38, 0.25); border: 1px solid var(--red); color: #fca5a5; display: block; }
+    .contador-box {
+      display: flex; justify-content: space-between; align-items: center; background: var(--card2);
+      padding: 12px 16px; border-radius: 12px; border-left: 5px solid var(--green); margin-bottom: 14px;
+    }
+    .contador-num { font-size: 1.9rem; font-weight: 800; color: var(--green); }
+    .bombero-item {
+      display: flex; align-items: center; justify-content: space-between; background: var(--card2);
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 9px; border: 1px solid var(--border); gap: 10px;
+    }
+    .bombero-info { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .legajo-badge { background: var(--red); color: #fff; font-weight: 800; padding: 4px 9px; border-radius: 8px; font-size: 0.84rem; }
+    .cargo-badge {
+      background: rgba(250, 204, 21, 0.18); color: var(--yellow); border: 1px solid var(--yellow);
+      font-weight: 800; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; text-transform: uppercase;
+    }
+    .jerarquia-txt { color: var(--blue); font-weight: 700; font-size: 0.9rem; }
+    .nombre-txt { font-weight: 700; font-size: 1rem; color: #fff; }
+    .meta-txt { font-size: 0.8rem; color: var(--muted); width: 100%; margin-top: 2px; }
+    .hora-in { font-size: 0.82rem; color: var(--muted); text-align: right; white-space: nowrap; }
+    .ico-wrap { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+    .casco { width: 23px; height: 23px; display: inline-block; vertical-align: middle; }
+    .movil-card { background: var(--card2); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
+    .movil-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .movil-title { font-size: 1.12rem; font-weight: 800; color: #fff; }
+    .estado-pill { padding: 5px 12px; border-radius: 20px; font-weight: 800; font-size: 0.82rem; text-transform: uppercase; }
+    .en-servicio { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; }
+    .fuera-servicio { background: rgba(220, 38, 38, 0.25); color: #f87171; border: 1px solid #dc2626; }
+    .movil-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); border: 2px solid var(--red); border-radius: 16px;
+      max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--card2); color: var(--yellow); }
+    .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+    .hidden { display: none !important; }
+    .log-item {
+      background: var(--card2); border-left: 4px solid var(--blue);
+      padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.88rem;
+    }
+    .log-time { font-family: monospace; color: var(--yellow); font-weight: 700; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <img id="logoCuartelImg" class="logo-cuartel" alt="Escudo" />
+      <div>
+        <h1>Bomberos Voluntarios de Caucete</h1>
+        <small>San Juan · Control de Guardia y Cuerpo Activo</small>
+        <div class="reloj" id="reloj">--/--/---- --:--:--</div>
+      </div>
+    </div>
+    <button id="btnAdminTop" class="btn-admin-top" onclick="abrirModalLogin()">
+      <span style="font-size:1.2rem;">🛡️</span>
+      <span id="lblAdminTop">Admin</span>
+    </button>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="verTab('guardia', this)">📋 Guardia</button>
+  <button onclick="verTab('personal', this)">👨‍🚒 Cuerpo Activo</button>
+  <button onclick="verTab('moviles', this)">🚒 Móviles</button>
+  <button onclick="verTab('actividad', this)">🕒 Actividad</button>
+  <button id="navBtnAdmin" class="hidden" onclick="verTab('admin', this)">⚙️ Panel Admin</button>
+</nav>
+
+<main>
+  <section id="tab-guardia">
+    <div class="card">
+      <h2>⏱️ Registro de Entrada / Salida</h2>
+      <label for="inputLegajo">Ingrese su Número de Legajo:</label>
+      <input type="number" id="inputLegajo" placeholder="Ej: 101" onkeyup="if(event.key==='Enter') marcarLegajo()" />
+      <button class="btn" onclick="marcarLegajo()">Registrar Entrada / Salida</button>
+      <div id="msgGuardia" class="alert"></div>
+    </div>
+    <div class="card">
+      <h2>Asistencia · Presentes en el Cuartel</h2>
+      <div class="contador-box">
+        <div>
+          <div style="font-weight:700; font-size:1.05rem;">Total de Presentes en Guardia</div>
+          <small style="color:var(--muted);">Ordenados por Jerarquía y Antigüedad</small>
+        </div>
+        <div class="contador-num" id="totalPresentes">0</div>
+      </div>
+      <div id="listaPresentes"></div>
+    </div>
+  </section>
+
+  <section id="tab-personal" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0;">👨‍🚒 Cuerpo Activo · Orden Jerárquico</h2>
+          <small style="color:var(--muted);">Desde Jefe de Cuerpo y Segundo Jefe hasta el último Bombero</small>
+        </div>
+        <span class="legajo-badge" id="totalCuerpoActivo">0 Efectivos</span>
+      </div>
+            <input type="text" id="buscarPersonalTxt" style="margin-top:12px;" placeholder="🔍 Buscar por legajo, nombre o jerarquía..." oninput="renderCuerpoActivo()" />
+      <div id="listaCuerpoActivo" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <section id="tab-moviles" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0;">🚒 Unidades y Móviles del Cuartel</h2>
+          <small style="color:var(--muted);">Todos los usuarios y el administrador pueden agregar o editar unidades</small>
+        </div>
+        <button class="btn btn-yellow btn-sm" onclick="abrirNuevoMovil()">+ Agregar Móvil</button>
+      </div>
+      <div id="listaMoviles" style="margin-top:14px;"></div>
+    </div>
+  </section>
+
+  <section id="tab-actividad" class="hidden">
+    <div class="card">
+      <h2>🕒 Registro de Actividades y Modificaciones</h2>
+      <p style="color:var(--muted); font-size:0.9rem;">Auditoría con fecha, hora, minuto y segundo exacto de cada cambio.</p>
+      <div id="listaActividades"></div>
+    </div>
+  </section>
+
+  <section id="tab-admin" class="hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-color:var(--green);">
+      <div>
+        <h2 style="margin:0; color:#86efac;">⚙️ Panel Exclusivo Administrador</h2>
+        <small style="color:var(--muted);">Sesión iniciada como: <strong>Admin</strong></small>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="logoutAdmin()">Cerrar Sesión Admin</button>
+    </div>
+
+    <div class="card">
+      <h3 id="tituloFormBombero">➕ Agregar / Editar Personal del Cuerpo Activo</h3>
+      <input type="hidden" id="editLegajoOriginal" />
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+        <div><label>N° de Legajo:</label><input type="number" id="newLegajo" placeholder="Ej: 108" /></div>
+        <div><label>Nombre y Apellido:</label><input type="text" id="newNombre" placeholder="Ej: Juan Pérez" /></div>
+        <div>
+          <label>Cargo Institucional:</label>
+          <select id="newCargo">
+            <option value="Cuerpo Activo">Cuerpo Activo</option>
+            <option value="Jefe de Cuerpo">⭐ Jefe de Cuerpo</option>
+            <option value="Segundo Jefe">⭐ Segundo Jefe</option>
+          </select>
+        </div>
+        <div>
+          <label>Jerarquía:</label>
+          <select id="newJerarquia">
+            <optgroup label="Oficiales (Casco Blanco)">
+              <option value="Comandante General">Comandante General</option>
+              <option value="Comandante Mayor">Comandante Mayor</option>
+              <option value="Comandante">Comandante</option>
+              <option value="Subcomandante">Subcomandante</option>
+              <option value="Oficial Principal">Oficial Principal</option>
+              <option value="Oficial Inspector">Oficial Inspector</option>
+              <option value="Oficial Ayudante">Oficial Ayudante</option>
+            </optgroup>
+            <optgroup label="Suboficiales (Casco Rojo)">
+              <option value="Suboficial Mayor">Suboficial Mayor</option>
+              <option value="Suboficial Principal">Suboficial Principal</option>
+              <option value="Sargento Primero">Sargento Primero</option>
+              <option value="Sargento">Sargento</option>
+              <option value="Cabo Primero">Cabo Primero</option>
+              <option value="Cabo">Cabo</option>
+            </optgroup>
+            <optgroup label="Tropa (Casco Amarillo)">
+              <option value="Bombero" selected>Bombero</option>
+            </optgroup>
+          </select>
+        </div>
+        <div><label>Año de Ingreso:</label><input type="number" id="newAnioIngreso" value="2020" oninput="calcularAntiguedadAuto()" /></div>
+        <div><label>Antigüedad (Años):</label><input type="number" id="newAntiguedad" value="6" /></div>
+        <div>
+          <label>¿Es Chofer? (🚒):</label>
+          <select id="newChofer"><option value="false">No</option><option value="true">Sí (Chofer)</option></select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn btn-yellow" style="flex:2;" onclick="guardarBombero()">💾 Guardar Efectivo</button>
+        <button class="btn btn-outline hidden" style="flex:1;" id="btnCancelarEditBombero" onclick="cancelarEdicionBombero()">Cancelar</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Legajo</th><th>Nombre</th><th>Cargo / Jerarquía</th><th>Ingreso / Antig.</th><th>Acciones</th></tr></thead>
+          <tbody id="tablaPersonalAdmin"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>⏱️ Horas Totales por Personal (Entrada, Salida y Tiempo Acumulado)</h3>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
+        Muestra el horario exacto de ingreso, retiro y la suma total de horas cumplidas por cada efectivo según el filtro seleccionado.
+      </p>
+      <div class="filtros">
+        <div><label>Año:</label><select id="hrsAnio" onchange="renderHorasPersonal()"></select></div>
+        <div>
+          <label>Mes:</label>
+          <select id="hrsMes" onchange="renderHorasPersonal()">
+            <option value="">Todos los meses</option>
+            <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+            <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+            <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+        </div>
+        <div><label>Día:</label><select id="hrsDia" onchange="renderHorasPersonal()"></select></div>
+        <div><label>Legajo o Nombre:</label><input type="text" id="hrsTexto" placeholder="Buscar efectivo..." oninput="renderHorasPersonal()" /></div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn btn-green btn-sm" onclick="exportarHorasCSV()">📥 Descargar Resumen de Horas (CSV)</button>
+        <button class="btn btn-blue btn-sm" onclick="exportarDetalleTurnosCSV()">📥 Descargar Detalle de Turnos (CSV)</button>
+        <button class="btn btn-outline btn-sm" onclick="limpiarFiltrosHoras()">Limpiar Filtros</button>
+      </div>
+
+      <h4 style="color:var(--sky); margin:16px 0 6px;">📊 Total Acumulado por Efectivo</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Legajo</th><th>Jerarquía y Nombre</th><th>Guardias / Turnos</th><th>Tiempo Total Cumplido</th></tr></thead>
+          <tbody id="tablaResumenHoras"></tbody>
+        </table>
+      </div>
+
+      <h4 style="color:var(--sky); margin:18px 0 6px;">📋 Detalle de Turnos (Hora de Entrada y Hora de Retiro)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Legajo</th><th>Efectivo</th><th>Hora Entrada</th><th>Hora Retiro</th><th>Duración</th></tr></thead>
+          <tbody id="tablaDetalleTurnos"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📅 Historial Completo de Entradas y Salidas</h3>
+      <div class="filtros">
+        <div><label>Año:</label><select id="filtroAnio" onchange="renderHistorial()"></select></div>
+        <div>
+          <label>Mes:</label>
+          <select id="filtroMes" onchange="renderHistorial()">
+            <option value="">Todos</option>
+            <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+            <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+            <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+        </div>
+        <div><label>Día:</label><select id="filtroDia" onchange="renderHistorial()"></select></div>
+        <div><label>Buscar:</label><input type="text" id="filtroTexto" placeholder="Legajo o nombre..." oninput="renderHistorial()" /></div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px;">
+        <button class="btn btn-green btn-sm" onclick="exportarCSV()">📥 Descargar Excel (CSV)</button>
+        <button class="btn btn-outline btn-sm" onclick="limpiarFiltros()">Limpiar</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Hora (H:M:S)</th><th>Legajo</th><th>Jerarquía y Nombre</th><th>Movimiento</th></tr></thead>
+          <tbody id="tablaHistorial"></tbody>
+        </table>
+      </div>
+    </div>
+        <div class="card">
+      <h3>🔐 Gestión de Administradores y Contraseñas</h3>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:0;">
+        Crea nuevos usuarios con acceso al Panel Admin o actualiza sus contraseñas.
+      </p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px;">
+        <div>
+          <label>Usuario Administrador:</label>
+          <input type="text" id="nuevoAdmUser" placeholder="Ej: JefeGuardia" autocomplete="off" />
+        </div>
+        <div>
+          <label>Nueva Contraseña:</label>
+          <input type="password" id="nuevoAdmPass" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+      </div>
+      <button class="btn btn-yellow" onclick="guardarAdmin()">💾 Agregar / Actualizar Administrador</button>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Usuario Admin</th><th>Acciones</th></tr></thead>
+          <tbody id="tablaAdmins"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<div id="modalLogin" class="modal-bg">
+  <div class="modal" style="max-width:400px; text-align:center;">
+    <h2>🛡️ Acceso Administrador</h2>
+    <div style="text-align:left;">
+      <label>Usuario:</label>
+     <input type="text" id="admUser" autocomplete="off" />
+      <label>Contraseña:</label>
+     <input type="password" id="admPass" autocomplete="new-password" onkeyup="if(event.key==='Enter') loginAdmin()" />
+    </div>
+    <button class="btn" onclick="loginAdmin()">Iniciar Sesión</button>
+    <button class="btn btn-outline" onclick="cerrarModalLogin()">Cancelar</button>
+    <div id="msgLogin" class="alert"></div>
+  </div>
+</div>
+
+<div id="modalMovil" class="modal-bg">
+  <div class="modal">
+    <h2 id="modalMovilTitulo">Detalles del Móvil</h2>
+    <input type="hidden" id="editMovilId" />
+    <label>Nombre / Número de Móvil:</label>
+    <input type="text" id="editMovilNombre" placeholder="Ej: Móvil 1 · Autobomba" />
+    <label>Estado Operativo:</label>
+    <select id="editMovilEstado">
+      <option value="servicio">🟢 En Servicio</option>
+      <option value="fuera">🔴 Fuera de Servicio</option>
+    </select>
+    <label>Motivo de Fuera de Servicio / Novedades:</label>
+    <textarea id="editMovilMotivo" rows="2"></textarea>
+    <label>🔥 Elementos de Ataque contra el Fuego:</label>
+    <textarea id="editMovilFuego" rows="3"></textarea>
+    <label>🩹 Elementos de Primeros Auxilios / Rescate:</label>
+    <textarea id="editMovilAuxilios" rows="3"></textarea>
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button class="btn btn-green" onclick="guardarMovil()">💾 Guardar Cambios</button>
+      <button class="btn btn-outline" onclick="cerrarModalMovil()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const JERARQUIAS = {
+    "Comandante General": { rango: 1, tipo: "oficial" },
+    "Comandante Mayor": { rango: 2, tipo: "oficial" },
+    "Comandante": { rango: 3, tipo: "oficial" },
+    "Subcomandante": { rango: 4, tipo: "oficial" },
+    "Oficial Principal": { rango: 5, tipo: "oficial" },
+    "Oficial Inspector": { rango: 6, tipo: "oficial" },
+    "Oficial Ayudante": { rango: 7, tipo: "oficial" },
+    "Suboficial Mayor": { rango: 8, tipo: "suboficial" },
+    "Suboficial Principal": { rango: 9, tipo: "suboficial" },
+    "Sargento Primero": { rango: 10, tipo: "suboficial" },
+    "Sargento": { rango: 11, tipo: "suboficial" },
+    "Cabo Primero": { rango: 12, tipo: "suboficial" },
+    "Cabo": { rango: 13, tipo: "suboficial" },
+    "Bombero": { rango: 14, tipo: "bombero" }
+  };
+
+  const CARGO_ORDEN = { "Jefe de Cuerpo": 1, "Segundo Jefe": 2, "Cuerpo Activo": 3 };
+
+  const DEFAULT_DB = {
+    logo: "",
+    personal: [
+      { legajo: "101", nombre: "Carlos Gómez", cargo: "Jefe de Cuerpo", jerarquia: "Comandante", anioIngreso: 2006, antiguedad: 20, chofer: true },
+      { legajo: "102", nombre: "Martín Fernández", cargo: "Segundo Jefe", jerarquia: "Subcomandante", anioIngreso: 2010, antiguedad: 16, chofer: true },
+      { legajo: "103", nombre: "Roberto Díaz", cargo: "Cuerpo Activo", jerarquia: "Oficial Inspector", anioIngreso: 2013, antiguedad: 13, chofer: false },
+      { legajo: "104", nombre: "Jorge Paredes", cargo: "Cuerpo Activo", jerarquia: "Sargento Primero", anioIngreso: 2015, antiguedad: 11, chofer: true },
+      { legajo: "105", nombre: "Lucía Morales", cargo: "Cuerpo Activo", jerarquia: "Cabo Primero", anioIngreso: 2019, antiguedad: 7, chofer: false },
+      { legajo: "106", nombre: "Diego Quiroga", cargo: "Cuerpo Activo", jerarquia: "Bombero", anioIngreso: 2022, antiguedad: 4, chofer: true }
+    ],
+    presentes: {},
+    historial: [],
+    actividades: [{ id: 1, fecha: "12/11/2026", hora: "08:00:00", actor: "Sistema", detalle: "Sistema operativo iniciado." }],
+    moviles: [
+      { id: "m1", nombre: "Móvil 1 · Autobomba Pesada", estado: "servicio", motivo: "Operativo en guardia.", fuego: "Tanque 3000L, mangas 45mm y 63mm, lanzas, ERA.", auxilios: "Botiquín trauma, collarines, férulas." },
+      { id: "m2", nombre: "Móvil 2 · Unidad de Rescate", estado: "servicio", motivo: "Operativo en guardia.", fuego: "Extintores PQS y CO2, devanadera.", auxilios: "Tabla rígida, DEA, tubo de oxígeno." },
+      { id: "m3", nombre: "Móvil 3 · Forestal / Cisterna", estado: "fuera", motivo: "En taller por revisión de frenos.", fuego: "Mochilas forestales, batefuegos, motobomba.", auxilios: "Botiquín básico." }
+    ]
+  };
+
+  let DB = JSON.parse(localStorage.getItem("bvc_db_ok")) || DEFAULT_DB;
+ let isAdmin = sessionStorage.getItem("bvc_admin_ok") === "1";
+let currentAdminUser = sessionStorage.getItem("bvc_admin_user") || "";
+if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
+  DB.admins = [{ user: "Admin", pass: "Admin" }];
+}
+
+
+  function saveDB() { localStorage.setItem("bvc_db_ok", JSON.stringify(DB)); }
+
+  function getFechaHora() {
+    const n = new Date(), p = x => String(x).padStart(2, "0");
+    return {
+      fecha: `${p(n.getDate())}/${p(n.getMonth() + 1)}/${n.getFullYear()}`,
+      anio: String(n.getFullYear()), mes: p(n.getMonth() + 1), dia: p(n.getDate()),
+      hora: `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`
+    };
+  }
+
+  function actualizarReloj() {
+    const fh = getFechaHora();
+    document.getElementById("reloj").textContent = `📅 ${fh.fecha} · 🕒 ${fh.hora}`;
+  }
+  actualizarReloj();
+  setInterval(actualizarReloj, 1000);
+
+  function registrarActividad(detalle) {
+    const fh = getFechaHora();
+    DB.actividades.unshift({ id: Date.now(), fecha: fh.fecha, hora: fh.hora, actor: isAdmin ? "Admin" : "Usuario", detalle });
+  }
+
+  function cambiarLogoArchivo(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { DB.logo = r.result; registrarActividad("Se actualizó el escudo del cuartel."); saveDB(); renderTodo(); alert("Escudo actualizado."); };
+    r.readAsDataURL(f);
+  }
+
+  function iconoCasco(c) {
+    return `<svg class="casco" viewBox="0 0 64 64"><path d="M12 38 C12 20, 52 20, 52 38 L58 43 L6 43 Z" fill="${c}" stroke="#0f172a" stroke-width="3"/><rect x="27" y="18" width="10" height="20" rx="3" fill="${c}" stroke="#0f172a" stroke-width="2.5"/></svg>`;
+  }
+
+  function getIconos(b) {
+    const t = (JERARQUIAS[b.jerarquia] || { tipo: "bombero" }).tipo;
+    let h = '<span class="ico-wrap">';
+    if (b.chofer) h += '<span title="Chofer">🚒</span>';
+    h += iconoCasco(t === "oficial" ? "#ffffff" : t === "suboficial" ? "#ef4444" : "#facc15");
+    return h + '</span>';
+  }
+
+  function ordenar(lista) {
+    return [...lista].sort((a, b) => {
+      const cA = CARGO_ORDEN[a.cargo || "Cuerpo Activo"] || 3, cB = CARGO_ORDEN[b.cargo || "Cuerpo Activo"] || 3;
+      if (cA !== cB) return cA - cB;
+      const rA = (JERARQUIAS[a.jerarquia] || { rango: 99 }).rango, rB = (JERARQUIAS[b.jerarquia] || { rango: 99 }).rango;
+      if (rA !== rB) return rA - rB;
+      if (Number(b.antiguedad) !== Number(a.antiguedad)) return Number(b.antiguedad) - Number(a.antiguedad);
+      return Number(a.legajo) - Number(b.legajo);
+    });
+  }
+
+  function verTab(tab, btn) {
+    if (tab === "admin" && !isAdmin) return abrirModalLogin();
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    ["guardia", "personal", "moviles", "actividad", "admin"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab));
+    renderTodo();
+  }
+
+  function abrirModalLogin() {
+    if (isAdmin) return verTab("admin", document.getElementById("navBtnAdmin"));
+    document.getElementById("admUser").value = "";
+    document.getElementById("admPass").value = "";
+    document.getElementById("msgLogin").className = "alert";
+    document.getElementById("modalLogin").classList.add("open");
+  }
+  function cerrarModalLogin() { document.getElementById("modalLogin").classList.remove("open"); }
+
+  function loginAdmin() {
+    const u = document.getElementById("admUser").value.trim();
+    const p = document.getElementById("admPass").value.trim();
+    const valido = (DB.admins || []).find(a => a.user === u && a.pass === p);
+
+    if (valido) {
+      isAdmin = true;
+      currentAdminUser = valido.user;
+      sessionStorage.setItem("bvc_admin_ok", "1");
+      sessionStorage.setItem("bvc_admin_user", valido.user);
+      cerrarModalLogin();
+      actualizarAdminUI();
+      verTab("admin", document.getElementById("navBtnAdmin"));
+    } else {
+      const m = document.getElementById("msgLogin");
+      m.className = "alert err";
+      m.textContent = "❌ Credenciales incorrectas. Acceso denegado.";
+    }
+  }
+
+  function logoutAdmin() {
+    isAdmin = false;
+    currentAdminUser = "";
+    sessionStorage.removeItem("bvc_admin_ok");
+    sessionStorage.removeItem("bvc_admin_user");
+    actualizarAdminUI();
+    verTab("guardia", document.querySelector("nav button"));
+  }
+
+  function actualizarAdminUI() {
+    document.getElementById("btnAdminTop").classList.toggle("logged", isAdmin);
+    document.getElementById("lblAdminTop").textContent = isAdmin ? `${currentAdminUser} ✓` : "Admin";
+    document.getElementById("navBtnAdmin").classList.toggle("hidden", !isAdmin);
+    if (isAdmin) poblarFiltros();
+  }
+
+  function guardarAdmin() {
+    if (!isAdmin) return;
+    const u = document.getElementById("nuevoAdmUser").value.trim();
+    const p = document.getElementById("nuevoAdmPass").value.trim();
+    if (!u || !p) return alert("Complete el usuario y la nueva contraseña.");
+
+    if (!DB.admins) DB.admins = [{ user: "Admin", pass: "Admin" }];
+    const idx = DB.admins.findIndex(a => a.user.toLowerCase() === u.toLowerCase());
+    if (idx >= 0) {
+      DB.admins[idx].user = u;
+      DB.admins[idx].pass = p;
+      registrarActividad(`Se actualizó la contraseña del administrador "${u}".`);
+    } else {
+      DB.admins.push({ user: u, pass: p });
+      registrarActividad(`Se creó el nuevo administrador "${u}".`);
+    }
+    saveDB();
+    document.getElementById("nuevoAdmUser").value = "";
+    document.getElementById("nuevoAdmPass").value = "";
+    renderAdmins();
+    alert(`Administrador "${u}" guardado correctamente.`);
+  }
+
+  function prepararEditarAdmin(user) {
+    document.getElementById("nuevoAdmUser").value = user;
+    document.getElementById("nuevoAdmPass").value = "";
+    document.getElementById("nuevoAdmPass").focus();
+  }
+
+  function eliminarAdmin(user) {
+    if (!isAdmin) return;
+    if ((DB.admins || []).length <= 1) return alert("Debe existir al menos un administrador.");
+    if (!confirm(`¿Eliminar al administrador "${user}"?`)) return;
+    DB.admins = DB.admins.filter(a => a.user !== user);
+    registrarActividad(`Se eliminó al administrador "${user}".`);
+    saveDB();
+    renderAdmins();
+  }
+
+  function renderAdmins() {
+    const tbody = document.getElementById("tablaAdmins");
+    if (!tbody) return;
+    tbody.innerHTML = (DB.admins || []).map(a => `
+      <tr>
+        <td><strong>🛡️ ${a.user}</strong></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-blue btn-sm" onclick="prepararEditarAdmin('${a.user}')">Cambiar Contraseña</button>
+          <button class="btn btn-sm" onclick="eliminarAdmin('${a.user}')">Eliminar</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function marcarLegajo() {
+    const inp = document.getElementById("inputLegajo"), leg = inp.value.trim(), msg = document.getElementById("msgGuardia");
+    const b = DB.personal.find(p => String(p.legajo) === leg);
+    if (!b) { msg.className = "alert err"; msg.textContent = `❌ Legajo N° ${leg || "?"} no encontrado.`; return; }
+    const fh = getFechaHora(), sale = Boolean(DB.presentes[leg]), tipo = sale ? "SALIDA" : "ENTRADA";
+    if (sale) delete DB.presentes[leg]; else DB.presentes[leg] = { fecha: fh.fecha, hora: fh.hora };
+    DB.historial.unshift({ id: Date.now(), ...fh, legajo: b.legajo, nombre: b.nombre, jerarquia: b.jerarquia, tipo });
+    saveDB(); inp.value = "";
+    msg.className = "alert ok"; msg.textContent = `✅ ${tipo}: Leg. ${b.legajo} · ${b.jerarquia} ${b.nombre} (${fh.hora})`;
+    renderPresentes();
+  }
+
+  function renderPresentes() {
+    const list = ordenar(Object.keys(DB.presentes).map(l => {
+      const p = DB.personal.find(x => String(x.legajo) === l);
+      return p ? { ...p, ing: DB.presentes[l] } : null;
+    }).filter(Boolean));
+    document.getElementById("totalPresentes").textContent = list.length;
+    document.getElementById("listaPresentes").innerHTML = list.length ? list.map(b => `
+      <div class="bombero-item">
+        <div class="bombero-info">
+          <span class="legajo-badge">Leg. ${b.legajo}</span>
+          ${b.cargo && b.cargo !== "Cuerpo Activo" ? `<span class="cargo-badge">${b.cargo}</span>` : ""}
+          <span class="jerarquia-txt">${b.jerarquia}</span> ${getIconos(b)} <span class="nombre-txt">${b.nombre}</span>
+        </div>
+        <div class="hora-in">Ingresó:<br><strong>${b.ing.hora}</strong></div>
+      </div>`).join("") : '<p style="text-align:center;color:var(--muted);">No hay efectivos presentes.</p>';
+  }
+
+  function renderCuerpoActivo() {
+    const q = document.getElementById("buscarPersonalTxt").value.toLowerCase();
+    const list = ordenar(DB.personal).filter(b => `${b.legajo} ${b.nombre} ${b.jerarquia} ${b.cargo}`.toLowerCase().includes(q));
+    document.getElementById("totalCuerpoActivo").textContent = `${DB.personal.length} Efectivos`;
+    document.getElementById("listaCuerpoActivo").innerHTML = list.map((b, i) => `
+      <div class="bombero-item">
+        <div class="bombero-info">
+          <span style="color:var(--muted);font-weight:800;">#${i + 1}</span>
+          <span class="legajo-badge">Leg. ${b.legajo}</span>
+          ${b.cargo && b.cargo !== "Cuerpo Activo" ? `<span class="cargo-badge">⭐ ${b.cargo}</span>` : ""}
+          <span class="jerarquia-txt">${b.jerarquia}</span> ${getIconos(b)} <span class="nombre-txt">${b.nombre}</span>
+          <div class="meta-txt">Ingreso: <strong>${b.anioIngreso}</strong> · Antigüedad: <strong>${b.antiguedad} años</strong> ${DB.presentes[b.legajo] ? '· <span style="color:#4ade80;">● En guardia</span>' : ''}</div>
+        </div>
+      </div>`).join("");
+  }
+
+  function renderMoviles() {
+    document.getElementById("listaMoviles").innerHTML = DB.moviles.map(m => {
+      const ok = m.estado === "servicio";
+      return `<div class="movil-card">
+        <div class="movil-top">
+          <div class="movil-title">🚒 ${m.nombre}</div>
+          <span class="estado-pill ${ok ? 'en-servicio' : 'fuera-servicio'}">${ok ? '🟢 En Servicio' : '🔴 Fuera de Servicio'}</span>
+        </div>
+        <p style="margin:8px 0 0;font-size:0.9rem;color:#cbd5e1;"><strong>Motivo / Estado:</strong> ${m.motivo}</p>
+        <div class="movil-actions">
+          <button class="btn ${ok ? '' : 'btn-green'} btn-sm" onclick="cambiarEstadoMovil('${m.id}')">${ok ? 'Pasar a Fuera de Servicio' : 'Pasar a En Servicio'}</button>
+          <button class="btn btn-yellow btn-sm" onclick="abrirEditarMovil('${m.id}')">📋 Ver / Editar Detalles</button>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  function cambiarEstadoMovil(id) {
+    const m = DB.moviles.find(x => x.id === id);
+    if (!m) return;
+    if (m.estado === "servicio") {
+      const mot = prompt("Motivo de fuera de servicio:", m.motivo);
+      if (mot === null) return;
+      m.estado = "fuera"; m.motivo = mot || "Fuera de servicio.";
+      registrarActividad(`Móvil "${m.nombre}" pasó a FUERA DE SERVICIO (${m.motivo}).`);
+    } else {
+      m.estado = "servicio"; m.motivo = "Operativo en servicio.";
+      registrarActividad(`Móvil "${m.nombre}" pasó a EN SERVICIO.`);
+    }
+    saveDB(); renderTodo();
+  }
+
+  function abrirEditarMovil(id) {
+    const m = DB.moviles.find(x => x.id === id);
+    document.getElementById("modalMovilTitulo").textContent = m.nombre;
+    document.getElementById("editMovilId").value = m.id;
+    document.getElementById("editMovilNombre").value = m.nombre;
+    document.getElementById("editMovilEstado").value = m.estado;
+    document.getElementById("editMovilMotivo").value = m.motivo;
+    document.getElementById("editMovilFuego").value = m.fuego;
+    document.getElementById("editMovilAuxilios").value = m.auxilios;
+    document.getElementById("modalMovil").classList.add("open");
+  }
+
+  function abrirNuevoMovil() {
+    document.getElementById("modalMovilTitulo").textContent = "Nuevo Móvil";
+    document.getElementById("editMovilId").value = "";
+    document.getElementById("editMovilNombre").value = "";
+    document.getElementById("editMovilEstado").value = "servicio";
+    document.getElementById("editMovilMotivo").value = "Operativo en servicio.";
+    document.getElementById("editMovilFuego").value = "";
+    document.getElementById("editMovilAuxilios").value = "";
+    document.getElementById("modalMovil").classList.add("open");
+  }
+
+  function cerrarModalMovil() { document.getElementById("modalMovil").classList.remove("open"); }
+
+  function guardarMovil() {
+    const id = document.getElementById("editMovilId").value, nombre = document.getElementById("editMovilNombre").value.trim();
+    if (!nombre) return alert("Ingrese el nombre del móvil.");
+    const obj = {
+      id: id || "m" + Date.now(), nombre,
+      estado: document.getElementById("editMovilEstado").value,
+      motivo: document.getElementById("editMovilMotivo").value.trim(),
+      fuego: document.getElementById("editMovilFuego").value.trim(),
+      auxilios: document.getElementById("editMovilAuxilios").value.trim()
+    };
+    if (id) { DB.moviles[DB.moviles.findIndex(x => x.id === id)] = obj; registrarActividad(`Se editó el móvil "${nombre}".`); }
+    else { DB.moviles.push(obj); registrarActividad(`Se agregó el móvil "${nombre}".`); }
+    saveDB(); cerrarModalMovil(); renderTodo();
+  }
+
+  function renderActividades() {
+    document.getElementById("listaActividades").innerHTML = (DB.actividades || []).map(l => `
+      <div class="log-item"><div class="log-time">📅 ${l.fecha} · 🕒 ${l.hora} — ${l.actor}</div><div>${l.detalle}</div></div>`).join("");
+  }
+
+  function calcularAntiguedadAuto() {
+    const ing = Number(document.getElementById("newAnioIngreso").value), act = new Date().getFullYear();
+    if (ing && ing <= act) document.getElementById("newAntiguedad").value = act - ing;
+  }
+
+  function guardarBombero() {
+    const orig = document.getElementById("editLegajoOriginal").value;
+    const legajo = document.getElementById("newLegajo").value.trim(), nombre = document.getElementById("newNombre").value.trim();
+    if (!legajo || !nombre) return alert("Complete legajo y nombre.");
+    const obj = {
+      legajo, nombre, cargo: document.getElementById("newCargo").value,
+      jerarquia: document.getElementById("newJerarquia").value,
+      anioIngreso: Number(document.getElementById("newAnioIngreso").value) || 2020,
+      antiguedad: Number(document.getElementById("newAntiguedad").value) || 0,
+      chofer: document.getElementById("newChofer").value === "true"
+    };
+    const idx = DB.personal.findIndex(p => String(p.legajo) === (orig || legajo));
+    if (idx >= 0) DB.personal[idx] = obj; else DB.personal.push(obj);
+    registrarActividad(`Se guardó efectivo Leg. ${legajo} (${obj.jerarquia} ${nombre}).`);
+    saveDB(); cancelarEdicionBombero(); renderTodo();
+  }
+
+  function editarBomberoAdmin(leg) {
+    const b = DB.personal.find(p => String(p.legajo) === String(leg));
+    document.getElementById("editLegajoOriginal").value = b.legajo;
+    document.getElementById("newLegajo").value = b.legajo;
+    document.getElementById("newNombre").value = b.nombre;
+    document.getElementById("newCargo").value = b.cargo || "Cuerpo Activo";
+    document.getElementById("newJerarquia").value = b.jerarquia;
+    document.getElementById("newAnioIngreso").value = b.anioIngreso;
+    document.getElementById("newAntiguedad").value = b.antiguedad;
+    document.getElementById("newChofer").value = String(Boolean(b.chofer));
+    document.getElementById("btnCancelarEditBombero").classList.remove("hidden");
+  }
+
+  function cancelarEdicionBombero() {
+    ["editLegajoOriginal", "newLegajo", "newNombre"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("btnCancelarEditBombero").classList.add("hidden");
+  }
+
+  function eliminarBombero(leg) {
+    if (!confirm("¿Eliminar este legajo?")) return;
+    DB.personal = DB.personal.filter(p => String(p.legajo) !== String(leg));
+    delete DB.presentes[leg];
+    registrarActividad(`Se eliminó Legajo N° ${leg}.`);
+    saveDB(); renderTodo();
+  }
+
+  function renderPersonalAdmin() {
+    document.getElementById("tablaPersonalAdmin").innerHTML = ordenar(DB.personal).map(b => `
+      <tr>
+        <td><strong>${b.legajo}</strong></td>
+        <td>${getIconos(b)} ${b.nombre}</td>
+        <td>${b.cargo !== "Cuerpo Activo" ? `<strong>${b.cargo}</strong> · ` : ""}${b.jerarquia}</td>
+        <td>${b.anioIngreso} (${b.antiguedad}a)</td>
+        <td><button class="btn btn-blue btn-sm" onclick="editarBomberoAdmin('${b.legajo}')">Editar</button> <button class="btn btn-sm" onclick="eliminarBombero('${b.legajo}')">Borrar</button></td>
+      </tr>`).join("");
+  }
+
+  function poblarFiltros() {
+    const aAct = new Date().getFullYear();
+    const anios = new Set([String(aAct), ...DB.historial.map(h => h.anio)]);
+    document.getElementById("filtroAnio").innerHTML = '<option value="">Todos</option>' + [...anios].map(a => `<option value="${a}">${a}</option>`).join("");
+    let dHtml = '<option value="">Todos</option>';
+    for (let i = 1; i <= 31; i++) { const d = String(i).padStart(2, "0"); dHtml += `<option value="${d}">${d}</option>`; }
+    document.getElementById("filtroDia").innerHTML = dHtml;
+    poblarFiltrosHoras();
+  }
+
+  function limpiarFiltros() {
+    ["filtroAnio", "filtroMes", "filtroDia", "filtroTexto"].forEach(id => document.getElementById(id).value = "");
+    renderHistorial();
+  }
+
+  function renderHistorial() {
+    const a = document.getElementById("filtroAnio").value, m = document.getElementById("filtroMes").value,
+          d = document.getElementById("filtroDia").value, q = document.getElementById("filtroTexto").value.toLowerCase();
+    const list = DB.historial.filter(h => (!a || h.anio === a) && (!m || h.mes === m) && (!d || h.dia === d) && (!q || `${h.legajo} ${h.nombre}`.toLowerCase().includes(q)));
+    document.getElementById("tablaHistorial").innerHTML = list.length ? list.map(h => `
+      <tr><td>${h.fecha}</td><td style="font-family:monospace;">${h.hora}</td><td><strong>${h.legajo}</strong></td><td>${h.jerarquia} ${h.nombre}</td><td style="font-weight:800;color:${h.tipo === 'ENTRADA' ? '#4ade80' : '#f87171'};">${h.tipo}</td></tr>`).join("") : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Sin registros.</td></tr>';
+  }
+
+  function exportarCSV() {
+    let csv = "Fecha;Hora;Legajo;Jerarquia;Nombre;Movimiento\n";
+    DB.historial.forEach(h => csv += `${h.fecha};${h.hora};${h.legajo};${h.jerarquia};${h.nombre};${h.tipo}\n`);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+    a.download = "Asistencias_Bomberos_Caucete.csv"; a.click();
+  }
+
+  function renderTodo() {
+  function poblarFiltrosHoras() {
+    const selAnio = document.getElementById("hrsAnio");
+    const selDia = document.getElementById("hrsDia");
+    if (!selAnio || !selDia) return;
+
+    const aAct = String(new Date().getFullYear());
+    const anios = new Set([aAct, ...DB.historial.map(h => h.anio).filter(Boolean)]);
+    selAnio.innerHTML = '<option value="">Todos</option>' +
+      [...anios].sort().map(a => `<option value="${a}">${a}</option>`).join("");
+
+    let dHtml = '<option value="">Todos</option>';
+    for (let i = 1; i <= 31; i++) {
+      const d = String(i).padStart(2, "0");
+      dHtml += `<option value="${d}">${d}</option>`;
+    }
+    selDia.innerHTML = dHtml;
+  }
+
+  function parsearFechaHora(fechaStr, horaStr) {
+    if (!fechaStr || !horaStr) return null;
+    const [dia, mes, anio] = fechaStr.split("/").map(Number);
+    const [hh = 0, mm = 0, ss = 0] = horaStr.split(":").map(Number);
+    const dt = new Date(anio, (mes || 1) - 1, dia || 1, hh, mm, ss);
+    return Number.isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function formatearDuracion(ms) {
+    if (!ms || ms < 0) return "0h 0m 0s";
+    const totalSeg = Math.floor(ms / 1000);
+    const horas = Math.floor(totalSeg / 3600);
+    const minutos = Math.floor((totalSeg % 3600) / 60);
+    const segundos = totalSeg % 60;
+    return `${horas}h ${minutos}m ${segundos}s`;
+  }
+
+  function calcularTurnosYResumen() {
+    const anio = document.getElementById("hrsAnio")?.value || "";
+    const mes = document.getElementById("hrsMes")?.value || "";
+    const dia = document.getElementById("hrsDia")?.value || "";
+    const texto = (document.getElementById("hrsTexto")?.value || "").trim().toLowerCase();
+
+    const cronologico = [...DB.historial].sort((a, b) => {
+      const da = parsearFechaHora(a.fecha, a.hora)?.getTime() || 0;
+      const db = parsearFechaHora(b.fecha, b.hora)?.getTime() || 0;
+      return da - db;
+    });
+
+    const entradaAbiertaPorLegajo = {};
+    const turnos = [];
+
+    for (const reg of cronologico) {
+      const leg = String(reg.legajo);
+      const dtActual = parsearFechaHora(reg.fecha, reg.hora);
+
+      if (reg.tipo === "ENTRADA") {
+        entradaAbiertaPorLegajo[leg] = { ...reg, dtEntrada: dtActual };
+      } else if (reg.tipo === "SALIDA") {
+        const ent = entradaAbiertaPorLegajo[leg];
+        if (ent && ent.dtEntrada && dtActual && dtActual >= ent.dtEntrada) {
+          turnos.push({
+            fecha: ent.fecha,
+            anio: ent.anio,
+            mes: ent.mes,
+            dia: ent.dia,
+            legajo: reg.legajo,
+            jerarquia: reg.jerarquia || "",
+            nombre: reg.nombre || "",
+            horaEntrada: ent.hora,
+            horaRetiro: reg.hora,
+            duracionMs: dtActual.getTime() - ent.dtEntrada.getTime(),
+            enCurso: false
+          });
+          delete entradaAbiertaPorLegajo[leg];
+        } else {
+          turnos.push({
+            fecha: reg.fecha,
+            anio: reg.anio,
+            mes: reg.mes,
+            dia: reg.dia,
+            legajo: reg.legajo,
+            jerarquia: reg.jerarquia || "",
+            nombre: reg.nombre || "",
+            horaEntrada: "—",
+            horaRetiro: reg.hora,
+            duracionMs: 0,
+            enCurso: false
+          });
+        }
+      }
+    }
+
+    for (const leg of Object.keys(entradaAbiertaPorLegajo)) {
+      const ent = entradaAbiertaPorLegajo[leg];
+      const durMs = ent.dtEntrada ? Math.max(0, Date.now() - ent.dtEntrada.getTime()) : 0;
+      turnos.push({
+        fecha: ent.fecha,
+        anio: ent.anio,
+        mes: ent.mes,
+        dia: ent.dia,
+        legajo: ent.legajo,
+        jerarquia: ent.jerarquia || "",
+        nombre: ent.nombre || "",
+        horaEntrada: ent.hora,
+        horaRetiro: "En guardia",
+        duracionMs: durMs,
+        enCurso: true
+      });
+    }
+
+    const turnosFiltrados = turnos
+      .filter(t =>
+        (!anio || t.anio === anio) &&
+        (!mes || t.mes === mes) &&
+        (!dia || t.dia === dia) &&
+        (!texto || `${t.legajo} ${t.nombre} ${t.jerarquia}`.toLowerCase().includes(texto))
+      )
+      .sort((a, b) => {
+        const da = parsearFechaHora(a.fecha, a.horaEntrada === "—" ? "00:00:00" : a.horaEntrada)?.getTime() || 0;
+        const db = parsearFechaHora(b.fecha, b.horaEntrada === "—" ? "00:00:00" : b.horaEntrada)?.getTime() || 0;
+        return db - da;
+      });
+
+    const mapaResumen = new Map();
+    for (const t of turnosFiltrados) {
+      const key = String(t.legajo);
+      if (!mapaResumen.has(key)) {
+        mapaResumen.set(key, {
+          legajo: t.legajo,
+          jerarquia: t.jerarquia,
+          nombre: t.nombre,
+          turnos: 0,
+          totalMs: 0
+        });
+      }
+      const item = mapaResumen.get(key);
+      if (t.horaEntrada !== "—") item.turnos += 1;
+      item.totalMs += t.duracionMs;
+    }
+
+    const resumen = [...mapaResumen.values()].sort((a, b) => b.totalMs - a.totalMs);
+    return { turnosFiltrados, resumen };
+  }
+
+  function renderHorasPersonal() {
+    const tbodyResumen = document.getElementById("tablaResumenHoras");
+    const tbodyDetalle = document.getElementById("tablaDetalleTurnos");
+    if (!tbodyResumen || !tbodyDetalle) return;
+
+    const { turnosFiltrados, resumen } = calcularTurnosYResumen();
+
+    tbodyResumen.innerHTML = resumen.length
+      ? resumen.map(r => `
+          <tr>
+            <td><strong>${r.legajo}</strong></td>
+            <td>${r.jerarquia} ${r.nombre}</td>
+            <td>${r.turnos}</td>
+            <td><strong>${formatearDuracion(r.totalMs)}</strong></td>
+          </tr>
+        `).join("")
+      : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sin horas registradas para el filtro seleccionado.</td></tr>';
+
+    tbodyDetalle.innerHTML = turnosFiltrados.length
+      ? turnosFiltrados.map(t => `
+          <tr>
+            <td>${t.fecha}</td>
+            <td><strong>${t.legajo}</strong></td>
+            <td>${t.jerarquia} ${t.nombre}</td>
+            <td style="font-family:monospace;">${t.horaEntrada}</td>
+            <td style="font-family:monospace;color:${t.enCurso ? "#4ade80" : "inherit"};">${t.horaRetiro}</td>
+            <td>${formatearDuracion(t.duracionMs)}${t.enCurso ? " (parcial)" : ""}</td>
+          </tr>
+        `).join("")
+      : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sin turnos para mostrar.</td></tr>';
+  }
+
+  function limpiarFiltrosHoras() {
+    ["hrsAnio", "hrsMes", "hrsDia", "hrsTexto"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    renderHorasPersonal();
+  }
+
+  function exportarHorasCSV() {
+    const { resumen } = calcularTurnosYResumen();
+    let csv = "Legajo;Jerarquia;Nombre;Turnos;TiempoTotal\n";
+    resumen.forEach(r => {
+      csv += `${r.legajo};${r.jerarquia};${r.nombre};${r.turnos};${formatearDuracion(r.totalMs)}\n`;
+    });
+    descargarArchivoCSV(csv, "Resumen_Horas_Bomberos_Caucete.csv");
+  }
+
+  function exportarDetalleTurnosCSV() {
+    const { turnosFiltrados } = calcularTurnosYResumen();
+    let csv = "Fecha;Legajo;Jerarquia;Nombre;HoraEntrada;HoraRetiro;Duracion;Estado\n";
+    turnosFiltrados.forEach(t => {
+      const estado = t.enCurso ? "En guardia (parcial)" : "Completado";
+      csv += `${t.fecha};${t.legajo};${t.jerarquia};${t.nombre};${t.horaEntrada};${t.horaRetiro};${formatearDuracion(t.duracionMs)};${estado}\n`;
+    });
+    descargarArchivoCSV(csv, "Detalle_Turnos_Bomberos_Caucete.csv");
+  }
+
+  function descargarArchivoCSV(contenido, nombreArchivo) {
+    const blob = new Blob(["\uFEFF" + contenido], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombreArchivo;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+    document.getElementById("logoCuartelImg").src = DB.logo || "logo.jpg";
+    renderPresentes(); renderCuerpoActivo(); renderMoviles(); renderActividades();
+if (isAdmin) { renderPersonalAdmin(); renderHorasPersonal(); renderHistorial(); renderAdmins(); }
+  }
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  actualizarAdminUI(); renderTodo();
+</script>
+</body>
+</html>
