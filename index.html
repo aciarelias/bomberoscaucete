@@ -408,11 +408,36 @@
     </div>
   </div>
 </div>
+<div id="modalLoginFirebase" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#161b22; color:#fff; border:1px solid #30363d; border-radius:10px; padding:20px; width:100%; max-width:360px; box-sizing:border-box;">
+    <h3 style="margin:0 0 12px 0; font-size:18px;">Iniciar sesión — Guardia BVC</h3>
+    <p style="margin:0 0 14px 0; font-size:13px; color:#9da7b3;">Ingresá con tu cuenta autorizada para sincronizar con Firebase.</p>
 
+    <form id="formLoginFirebase" style="display:flex; flex-direction:column; gap:10px;">
+      <label style="font-size:13px;">Correo electrónico</label>
+      <input id="loginEmail" type="email" required autocomplete="email" placeholder="tu-correo@ejemplo.com"
+        style="padding:9px 10px; border-radius:6px; border:1px solid #30363d; background:#0d1117; color:#fff;">
+
+      <label style="font-size:13px;">Contraseña</label>
+      <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"
+        style="padding:9px 10px; border-radius:6px; border:1px solid #30363d; background:#0d1117; color:#fff;">
+
+      <div id="loginError" style="color:#ff6b6b; font-size:12px; min-height:16px;"></div>
+
+      <button id="btnSubmitLogin" type="submit"
+        style="margin-top:4px; padding:10px; border:none; border-radius:6px; background:#238636; color:#fff; font-weight:bold; cursor:pointer;">
+        Ingresar
+      </button>
+    </form>
+  </div>
+</div>
+  
  <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-
+   
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+   
   const firebaseConfig = {
     apiKey: "AIzaSyAwxGeJ3RWHW9Yzo8_l9dsCQDFhVvGvjjs",
     authDomain: "bomberoscaucete-dac41.firebaseapp.com",
@@ -427,6 +452,7 @@
   const app = initializeApp(firebaseConfig);
   const dbRealtime = getDatabase(app);
   const dbRef = ref(dbRealtime, "bvc_db");
+   const auth = getAuth(app);
 
   const JERARQUIAS = {
     "Comandante General": { rango: 1, tipo: "oficial" },
@@ -486,25 +512,77 @@
   let currentAdminUser = sessionStorage.getItem("bvc_admin_user") || "";
   let initialCloudLoaded = false;
 
-  function saveDB() {
-    const clean = normalizarDB(DB);
-    localStorage.setItem("bvc_db_ok", JSON.stringify(clean));
-    set(dbRef, clean).catch(err => console.error("Error sincronizando con Firebase:", err));
+  let unsubscribeDB = null;
+
+function saveDB() {
+  const clean = normalizarDB(DB);
+  localStorage.setItem("bvc_db_ok", JSON.stringify(clean));
+  if (!auth.currentUser) return;
+  set(dbRef, clean).catch(err => console.error("Error sincronizando con Firebase:", err));
+}
+
+function iniciarEscuchaDB() {
+  if (unsubscribeDB) {
+    unsubscribeDB();
+    unsubscribeDB = null;
   }
 
-  onValue(dbRef, (snapshot) => {
-    if (snapshot.exists()) {
-      DB = normalizarDB(snapshot.val());
-      localStorage.setItem("bvc_db_ok", JSON.stringify(DB));
-      if (isAdmin) poblarFiltros();
-      renderTodo();
-    } else if (!initialCloudLoaded) {
-      set(dbRef, normalizarDB(DB)).catch(() => {});
+  unsubscribeDB = onValue(
+    dbRef,
+    (snapshot) => {
+      if (snapshot.exists()) {
+        DB = normalizarDB(snapshot.val());
+        localStorage.setItem("bvc_db_ok", JSON.stringify(DB));
+        if (isAdmin) poblarFiltros();
+        renderTodo();
+      } else if (!initialCloudLoaded) {
+        set(dbRef, normalizarDB(DB)).catch(() => {});
+      }
+      initialCloudLoaded = true;
+    },
+    (error) => {
+      console.error("Error de lectura en Realtime Database:", error);
     }
-    initialCloudLoaded = true;
-  }, (err) => {
-    console.error("Error escuchando cambios de Firebase:", err);
-  });
+  );
+}
+   
+const modalLogin = document.getElementById("modalLoginFirebase");
+const formLogin = document.getElementById("formLoginFirebase");
+const inputEmail = document.getElementById("loginEmail");
+const inputPassword = document.getElementById("loginPassword");
+const loginError = document.getElementById("loginError");
+const btnSubmitLogin = document.getElementById("btnSubmitLogin");
+
+formLogin?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  loginError.textContent = "";
+  btnSubmitLogin.disabled = true;
+  btnSubmitLogin.textContent = "Ingresando...";
+
+  try {
+    await signInWithEmailAndPassword(auth, inputEmail.value.trim(), inputPassword.value);
+    inputPassword.value = "";
+  } catch (err) {
+    console.error("Error de login:", err.code, err.message);
+    loginError.textContent = "Correo o contraseña incorrectos.";
+  } finally {
+    btnSubmitLogin.disabled = false;
+    btnSubmitLogin.textContent = "Ingresar";
+  }
+});
+   
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    if (modalLogin) modalLogin.style.display = "none";
+    iniciarEscuchaDB();
+  } else {
+    if (unsubscribeDB) {
+      unsubscribeDB();
+      unsubscribeDB = null;
+    }
+    if (modalLogin) modalLogin.style.display = "flex";
+  }
+});
 
   function getFechaHora() {
     const n = new Date(), p = x => String(x).padStart(2, "0");
