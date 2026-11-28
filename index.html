@@ -414,8 +414,8 @@
     <p style="margin:0 0 14px 0; font-size:13px; color:#9da7b3;">Ingresá con tu cuenta autorizada para sincronizar con Firebase.</p>
 
     <form id="formLoginFirebase" style="display:flex; flex-direction:column; gap:10px;">
-      <label style="font-size:13px;">Correo electrónico</label>
-      <input id="loginEmail" type="email" required autocomplete="email" placeholder="tu-correo@ejemplo.com"
+    <label for="loginEmail" style="font-size:13px;">Usuario</label>
+      <input id="loginEmail" type="text" required autocomplete="username" placeholder="Ej: bomvolcaucete"
         style="padding:9px 10px; border-radius:6px; border:1px solid #30363d; background:#0d1117; color:#fff;">
 
       <label style="font-size:13px;">Contraseña</label>
@@ -559,12 +559,17 @@ formLogin?.addEventListener("submit", async (e) => {
   btnSubmitLogin.disabled = true;
   btnSubmitLogin.textContent = "Ingresando...";
 
+  const usuarioIngresado = inputEmail.value.trim().toLowerCase();
+  const correoCompleto = usuarioIngresado.includes("@")
+    ? usuarioIngresado
+    : `${usuarioIngresado}@gmail.com`;
+
   try {
-    await signInWithEmailAndPassword(auth, inputEmail.value.trim(), inputPassword.value);
+    await signInWithEmailAndPassword(auth, correoCompleto, inputPassword.value);
     inputPassword.value = "";
   } catch (err) {
     console.error("Error de login:", err.code, err.message);
-    loginError.textContent = "Correo o contraseña incorrectos.";
+    loginError.textContent = "Usuario o contraseña incorrectos.";
   } finally {
     btnSubmitLogin.disabled = false;
     btnSubmitLogin.textContent = "Ingresar";
