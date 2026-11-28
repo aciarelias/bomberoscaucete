@@ -449,15 +449,102 @@
     ]
   };
 
-  let DB = JSON.parse(localStorage.getItem("bvc_db_ok")) || DEFAULT_DB;
- let isAdmin = sessionStorage.getItem("bvc_admin_ok") === "1";
-let currentAdminUser = sessionStorage.getItem("bvc_admin_user") || "";
-if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
-  DB.admins = [{ user: "Admin", pass: "Admin" }];
-}
+ <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
+  const firebaseConfig = {
+    apiKey: "AIzaSyAwxGeJ3RWHW9Yzo8_l9dsCQDFhVvGvjjs",
+    authDomain: "bomberoscaucete-dac41.firebaseapp.com",
+    databaseURL: "https://bomberoscaucete-dac41-default-rtdb.firebaseio.com",
+    projectId: "bomberoscaucete-dac41",
+    storageBucket: "bomberoscaucete-dac41.firebasestorage.app",
+    messagingSenderId: "240253561650",
+    appId: "1:240253561650:web:89a4510e12f89f30b2452b",
+    measurementId: "G-7C24N90JRK"
+  };
 
-  function saveDB() { localStorage.setItem("bvc_db_ok", JSON.stringify(DB)); }
+  const app = initializeApp(firebaseConfig);
+  const dbRealtime = getDatabase(app);
+  const dbRef = ref(dbRealtime, "bvc_db");
+
+  const JERARQUIAS = {
+    "Comandante General": { rango: 1, tipo: "oficial" },
+    "Comandante Mayor": { rango: 2, tipo: "oficial" },
+    "Comandante": { rango: 3, tipo: "oficial" },
+    "Subcomandante": { rango: 4, tipo: "oficial" },
+    "Oficial Principal": { rango: 5, tipo: "oficial" },
+    "Oficial Inspector": { rango: 6, tipo: "oficial" },
+    "Oficial Ayudante": { rango: 7, tipo: "oficial" },
+    "Suboficial Mayor": { rango: 8, tipo: "suboficial" },
+    "Suboficial Principal": { rango: 9, tipo: "suboficial" },
+    "Sargento Primero": { rango: 10, tipo: "suboficial" },
+    "Sargento": { rango: 11, tipo: "suboficial" },
+    "Cabo Primero": { rango: 12, tipo: "suboficial" },
+    "Cabo": { rango: 13, tipo: "suboficial" },
+    "Bombero": { rango: 14, tipo: "bombero" }
+  };
+
+  const CARGO_ORDEN = { "Jefe de Cuerpo": 1, "Segundo Jefe": 2, "Cuerpo Activo": 3 };
+
+  const DEFAULT_DB = {
+    logo: "",
+    personal: [
+      { legajo: "101", nombre: "Carlos Gómez", cargo: "Jefe de Cuerpo", jerarquia: "Comandante", anioIngreso: 2006, antiguedad: 20, chofer: true },
+      { legajo: "102", nombre: "Martín Fernández", cargo: "Segundo Jefe", jerarquia: "Subcomandante", anioIngreso: 2010, antiguedad: 16, chofer: true },
+      { legajo: "103", nombre: "Roberto Díaz", cargo: "Cuerpo Activo", jerarquia: "Oficial Inspector", anioIngreso: 2013, antiguedad: 13, chofer: false },
+      { legajo: "104", nombre: "Jorge Paredes", cargo: "Cuerpo Activo", jerarquia: "Sargento Primero", anioIngreso: 2015, antiguedad: 11, chofer: true },
+      { legajo: "105", nombre: "Lucía Morales", cargo: "Cuerpo Activo", jerarquia: "Cabo Primero", anioIngreso: 2019, antiguedad: 7, chofer: false },
+      { legajo: "106", nombre: "Diego Quiroga", cargo: "Cuerpo Activo", jerarquia: "Bombero", anioIngreso: 2022, antiguedad: 4, chofer: true }
+    ],
+    presentes: {},
+    historial: [],
+    actividades: [{ id: 1, fecha: "12/11/2026", hora: "08:00:00", actor: "Sistema", detalle: "Sistema operativo iniciado." }],
+    moviles: [
+      { id: "m1", nombre: "Móvil 1 · Autobomba Pesada", estado: "servicio", motivo: "Operativo en guardia.", fuego: "Tanque 3000L, mangas 45mm y 63mm, lanzas, ERA.", auxilios: "Botiquín trauma, collarines, férulas." },
+      { id: "m2", nombre: "Móvil 2 · Unidad de Rescate", estado: "servicio", motivo: "Operativo en guardia.", fuego: "Extintores PQS y CO2, devanadera.", auxilios: "Tabla rígida, DEA, tubo de oxígeno." },
+      { id: "m3", nombre: "Móvil 3 · Forestal / Cisterna", estado: "fuera", motivo: "En taller por revisión de frenos.", fuego: "Mochilas forestales, batefuegos, motobomba.", auxilios: "Botiquín básico." }
+    ],
+    admins: [{ user: "Admin", pass: "Admin" }]
+  };
+
+  function normalizarDB(raw) {
+    const base = raw && typeof raw === "object" ? raw : {};
+    return {
+      logo: typeof base.logo === "string" ? base.logo : "",
+      personal: Array.isArray(base.personal) ? base.personal : DEFAULT_DB.personal,
+      presentes: base.presentes && typeof base.presentes === "object" ? base.presentes : {},
+      historial: Array.isArray(base.historial) ? base.historial : [],
+      actividades: Array.isArray(base.actividades) ? base.actividades : DEFAULT_DB.actividades,
+      moviles: Array.isArray(base.moviles) ? base.moviles : DEFAULT_DB.moviles,
+      admins: Array.isArray(base.admins) && base.admins.length > 0 ? base.admins : DEFAULT_DB.admins
+    };
+  }
+
+  let DB = normalizarDB(JSON.parse(localStorage.getItem("bvc_db_ok") || "null"));
+  let isAdmin = sessionStorage.getItem("bvc_admin_ok") === "1";
+  let currentAdminUser = sessionStorage.getItem("bvc_admin_user") || "";
+  let initialCloudLoaded = false;
+
+  function saveDB() {
+    const clean = normalizarDB(DB);
+    localStorage.setItem("bvc_db_ok", JSON.stringify(clean));
+    set(dbRef, clean).catch(err => console.error("Error sincronizando con Firebase:", err));
+  }
+
+  onValue(dbRef, (snapshot) => {
+    if (snapshot.exists()) {
+      DB = normalizarDB(snapshot.val());
+      localStorage.setItem("bvc_db_ok", JSON.stringify(DB));
+      if (isAdmin) poblarFiltros();
+      renderTodo();
+    } else if (!initialCloudLoaded) {
+      set(dbRef, normalizarDB(DB)).catch(() => {});
+    }
+    initialCloudLoaded = true;
+  }, (err) => {
+    console.error("Error escuchando cambios de Firebase:", err);
+  });
 
   function getFechaHora() {
     const n = new Date(), p = x => String(x).padStart(2, "0");
@@ -477,15 +564,7 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
 
   function registrarActividad(detalle) {
     const fh = getFechaHora();
-    DB.actividades.unshift({ id: Date.now(), fecha: fh.fecha, hora: fh.hora, actor: isAdmin ? "Admin" : "Usuario", detalle });
-  }
-
-  function cambiarLogoArchivo(e) {
-    const f = e.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => { DB.logo = r.result; registrarActividad("Se actualizó el escudo del cuartel."); saveDB(); renderTodo(); alert("Escudo actualizado."); };
-    r.readAsDataURL(f);
+    DB.actividades.unshift({ id: Date.now(), fecha: fh.fecha, hora: fh.hora, actor: isAdmin ? (currentAdminUser || "Admin") : "Usuario", detalle });
   }
 
   function iconoCasco(c) {
@@ -798,9 +877,21 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
       </tr>`).join("");
   }
 
+  function poblarFiltrosHoras() {
+    const selAnio = document.getElementById("hrsAnio");
+    const selDia = document.getElementById("hrsDia");
+    if (!selAnio || !selDia) return;
+    const aAct = String(new Date().getFullYear());
+    const anios = new Set([aAct, ...DB.historial.map(h => h.anio).filter(Boolean)]);
+    selAnio.innerHTML = '<option value="">Todos</option>' + [...anios].sort().map(a => `<option value="${a}">${a}</option>`).join("");
+    let dHtml = '<option value="">Todos</option>';
+    for (let i = 1; i <= 31; i++) { const d = String(i).padStart(2, "0"); dHtml += `<option value="${d}">${d}</option>`; }
+    selDia.innerHTML = dHtml;
+  }
+
   function poblarFiltros() {
     const aAct = new Date().getFullYear();
-    const anios = new Set([String(aAct), ...DB.historial.map(h => h.anio)]);
+    const anios = new Set([String(aAct), ...DB.historial.map(h => h.anio).filter(Boolean)]);
     document.getElementById("filtroAnio").innerHTML = '<option value="">Todos</option>' + [...anios].map(a => `<option value="${a}">${a}</option>`).join("");
     let dHtml = '<option value="">Todos</option>';
     for (let i = 1; i <= 31; i++) { const d = String(i).padStart(2, "0"); dHtml += `<option value="${d}">${d}</option>`; }
@@ -821,33 +912,6 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
       <tr><td>${h.fecha}</td><td style="font-family:monospace;">${h.hora}</td><td><strong>${h.legajo}</strong></td><td>${h.jerarquia} ${h.nombre}</td><td style="font-weight:800;color:${h.tipo === 'ENTRADA' ? '#4ade80' : '#f87171'};">${h.tipo}</td></tr>`).join("") : '<tr><td colspan="5" style="text-align:center;color:var(--muted);">Sin registros.</td></tr>';
   }
 
-  function exportarCSV() {
-    let csv = "Fecha;Hora;Legajo;Jerarquia;Nombre;Movimiento\n";
-    DB.historial.forEach(h => csv += `${h.fecha};${h.hora};${h.legajo};${h.jerarquia};${h.nombre};${h.tipo}\n`);
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
-    a.download = "Asistencias_Bomberos_Caucete.csv"; a.click();
-  }
-
-  function renderTodo() {
-  function poblarFiltrosHoras() {
-    const selAnio = document.getElementById("hrsAnio");
-    const selDia = document.getElementById("hrsDia");
-    if (!selAnio || !selDia) return;
-
-    const aAct = String(new Date().getFullYear());
-    const anios = new Set([aAct, ...DB.historial.map(h => h.anio).filter(Boolean)]);
-    selAnio.innerHTML = '<option value="">Todos</option>' +
-      [...anios].sort().map(a => `<option value="${a}">${a}</option>`).join("");
-
-    let dHtml = '<option value="">Todos</option>';
-    for (let i = 1; i <= 31; i++) {
-      const d = String(i).padStart(2, "0");
-      dHtml += `<option value="${d}">${d}</option>`;
-    }
-    selDia.innerHTML = dHtml;
-  }
-
   function parsearFechaHora(fechaStr, horaStr) {
     if (!fechaStr || !horaStr) return null;
     const [dia, mes, anio] = fechaStr.split("/").map(Number);
@@ -859,10 +923,7 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
   function formatearDuracion(ms) {
     if (!ms || ms < 0) return "0h 0m 0s";
     const totalSeg = Math.floor(ms / 1000);
-    const horas = Math.floor(totalSeg / 3600);
-    const minutos = Math.floor((totalSeg % 3600) / 60);
-    const segundos = totalSeg % 60;
-    return `${horas}h ${minutos}m ${segundos}s`;
+    return `${Math.floor(totalSeg / 3600)}h ${Math.floor((totalSeg % 3600) / 60)}m ${totalSeg % 60}s`;
   }
 
   function calcularTurnosYResumen() {
@@ -883,39 +944,23 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
     for (const reg of cronologico) {
       const leg = String(reg.legajo);
       const dtActual = parsearFechaHora(reg.fecha, reg.hora);
-
       if (reg.tipo === "ENTRADA") {
         entradaAbiertaPorLegajo[leg] = { ...reg, dtEntrada: dtActual };
       } else if (reg.tipo === "SALIDA") {
         const ent = entradaAbiertaPorLegajo[leg];
         if (ent && ent.dtEntrada && dtActual && dtActual >= ent.dtEntrada) {
           turnos.push({
-            fecha: ent.fecha,
-            anio: ent.anio,
-            mes: ent.mes,
-            dia: ent.dia,
-            legajo: reg.legajo,
-            jerarquia: reg.jerarquia || "",
-            nombre: reg.nombre || "",
-            horaEntrada: ent.hora,
-            horaRetiro: reg.hora,
-            duracionMs: dtActual.getTime() - ent.dtEntrada.getTime(),
-            enCurso: false
+            fecha: ent.fecha, anio: ent.anio, mes: ent.mes, dia: ent.dia,
+            legajo: reg.legajo, jerarquia: reg.jerarquia || "", nombre: reg.nombre || "",
+            horaEntrada: ent.hora, horaRetiro: reg.hora,
+            duracionMs: dtActual.getTime() - ent.dtEntrada.getTime(), enCurso: false
           });
           delete entradaAbiertaPorLegajo[leg];
         } else {
           turnos.push({
-            fecha: reg.fecha,
-            anio: reg.anio,
-            mes: reg.mes,
-            dia: reg.dia,
-            legajo: reg.legajo,
-            jerarquia: reg.jerarquia || "",
-            nombre: reg.nombre || "",
-            horaEntrada: "—",
-            horaRetiro: reg.hora,
-            duracionMs: 0,
-            enCurso: false
+            fecha: reg.fecha, anio: reg.anio, mes: reg.mes, dia: reg.dia,
+            legajo: reg.legajo, jerarquia: reg.jerarquia || "", nombre: reg.nombre || "",
+            horaEntrada: "—", horaRetiro: reg.hora, duracionMs: 0, enCurso: false
           });
         }
       }
@@ -923,18 +968,11 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
 
     for (const leg of Object.keys(entradaAbiertaPorLegajo)) {
       const ent = entradaAbiertaPorLegajo[leg];
-      const durMs = ent.dtEntrada ? Math.max(0, Date.now() - ent.dtEntrada.getTime()) : 0;
       turnos.push({
-        fecha: ent.fecha,
-        anio: ent.anio,
-        mes: ent.mes,
-        dia: ent.dia,
-        legajo: ent.legajo,
-        jerarquia: ent.jerarquia || "",
-        nombre: ent.nombre || "",
-        horaEntrada: ent.hora,
-        horaRetiro: "En guardia",
-        duracionMs: durMs,
+        fecha: ent.fecha, anio: ent.anio, mes: ent.mes, dia: ent.dia,
+        legajo: ent.legajo, jerarquia: ent.jerarquia || "", nombre: ent.nombre || "",
+        horaEntrada: ent.hora, horaRetiro: "En guardia",
+        duracionMs: ent.dtEntrada ? Math.max(0, Date.now() - ent.dtEntrada.getTime()) : 0,
         enCurso: true
       });
     }
@@ -956,52 +994,28 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
     for (const t of turnosFiltrados) {
       const key = String(t.legajo);
       if (!mapaResumen.has(key)) {
-        mapaResumen.set(key, {
-          legajo: t.legajo,
-          jerarquia: t.jerarquia,
-          nombre: t.nombre,
-          turnos: 0,
-          totalMs: 0
-        });
+        mapaResumen.set(key, { legajo: t.legajo, jerarquia: t.jerarquia, nombre: t.nombre, turnos: 0, totalMs: 0 });
       }
       const item = mapaResumen.get(key);
       if (t.horaEntrada !== "—") item.turnos += 1;
       item.totalMs += t.duracionMs;
     }
 
-    const resumen = [...mapaResumen.values()].sort((a, b) => b.totalMs - a.totalMs);
-    return { turnosFiltrados, resumen };
+    return { turnosFiltrados, resumen: [...mapaResumen.values()].sort((a, b) => b.totalMs - a.totalMs) };
   }
 
   function renderHorasPersonal() {
     const tbodyResumen = document.getElementById("tablaResumenHoras");
     const tbodyDetalle = document.getElementById("tablaDetalleTurnos");
     if (!tbodyResumen || !tbodyDetalle) return;
-
     const { turnosFiltrados, resumen } = calcularTurnosYResumen();
 
     tbodyResumen.innerHTML = resumen.length
-      ? resumen.map(r => `
-          <tr>
-            <td><strong>${r.legajo}</strong></td>
-            <td>${r.jerarquia} ${r.nombre}</td>
-            <td>${r.turnos}</td>
-            <td><strong>${formatearDuracion(r.totalMs)}</strong></td>
-          </tr>
-        `).join("")
+      ? resumen.map(r => `<tr><td><strong>${r.legajo}</strong></td><td>${r.jerarquia} ${r.nombre}</td><td>${r.turnos}</td><td><strong>${formatearDuracion(r.totalMs)}</strong></td></tr>`).join("")
       : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">Sin horas registradas para el filtro seleccionado.</td></tr>';
 
     tbodyDetalle.innerHTML = turnosFiltrados.length
-      ? turnosFiltrados.map(t => `
-          <tr>
-            <td>${t.fecha}</td>
-            <td><strong>${t.legajo}</strong></td>
-            <td>${t.jerarquia} ${t.nombre}</td>
-            <td style="font-family:monospace;">${t.horaEntrada}</td>
-            <td style="font-family:monospace;color:${t.enCurso ? "#4ade80" : "inherit"};">${t.horaRetiro}</td>
-            <td>${formatearDuracion(t.duracionMs)}${t.enCurso ? " (parcial)" : ""}</td>
-          </tr>
-        `).join("")
+      ? turnosFiltrados.map(t => `<tr><td>${t.fecha}</td><td><strong>${t.legajo}</strong></td><td>${t.jerarquia} ${t.nombre}</td><td style="font-family:monospace;">${t.horaEntrada}</td><td style="font-family:monospace;color:${t.enCurso ? "#4ade80" : "inherit"};">${t.horaRetiro}</td><td>${formatearDuracion(t.duracionMs)}${t.enCurso ? " (parcial)" : ""}</td></tr>`).join("")
       : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Sin turnos para mostrar.</td></tr>';
   }
 
@@ -1013,12 +1027,20 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
     renderHorasPersonal();
   }
 
+  function descargarArchivoCSV(contenido, nombreArchivo) {
+    const blob = new Blob(["\uFEFF" + contenido], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = nombreArchivo;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   function exportarHorasCSV() {
     const { resumen } = calcularTurnosYResumen();
     let csv = "Legajo;Jerarquia;Nombre;Turnos;TiempoTotal\n";
-    resumen.forEach(r => {
-      csv += `${r.legajo};${r.jerarquia};${r.nombre};${r.turnos};${formatearDuracion(r.totalMs)}\n`;
-    });
+    resumen.forEach(r => { csv += `${r.legajo};${r.jerarquia};${r.nombre};${r.turnos};${formatearDuracion(r.totalMs)}\n`; });
     descargarArchivoCSV(csv, "Resumen_Horas_Bomberos_Caucete.csv");
   }
 
@@ -1032,22 +1054,40 @@ if (!DB.admins || !Array.isArray(DB.admins) || DB.admins.length === 0) {
     descargarArchivoCSV(csv, "Detalle_Turnos_Bomberos_Caucete.csv");
   }
 
-  function descargarArchivoCSV(contenido, nombreArchivo) {
-    const blob = new Blob(["\uFEFF" + contenido], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = nombreArchivo;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-    document.getElementById("logoCuartelImg").src = DB.logo || "logo.jpg";
-    renderPresentes(); renderCuerpoActivo(); renderMoviles(); renderActividades();
-if (isAdmin) { renderPersonalAdmin(); renderHorasPersonal(); renderHistorial(); renderAdmins(); }
+  function exportarCSV() {
+    let csv = "Fecha;Hora;Legajo;Jerarquia;Nombre;Movimiento\n";
+    DB.historial.forEach(h => csv += `${h.fecha};${h.hora};${h.legajo};${h.jerarquia};${h.nombre};${h.tipo}\n`);
+    descargarArchivoCSV(csv, "Asistencias_Bomberos_Caucete.csv");
   }
 
+  function renderTodo() {
+    document.getElementById("logoCuartelImg").src = DB.logo || "logo.jpg";
+    renderPresentes();
+    renderCuerpoActivo();
+    renderMoviles();
+    renderActividades();
+    if (isAdmin) {
+      renderPersonalAdmin();
+      renderHorasPersonal();
+      renderHistorial();
+      renderAdmins();
+    }
+  }
+
+  Object.assign(window, {
+    verTab, abrirModalLogin, cerrarModalLogin, loginAdmin, logoutAdmin,
+    guardarAdmin, prepararEditarAdmin, eliminarAdmin,
+    marcarLegajo, cambiarEstadoMovil, abrirEditarMovil, abrirNuevoMovil,
+    cerrarModalMovil, guardarMovil, calcularAntiguedadAuto, guardarBombero,
+    editarBomberoAdmin, cancelarEdicionBombero, eliminarBombero,
+    renderCuerpoActivo, renderHorasPersonal, limpiarFiltrosHoras,
+    renderHistorial, limpiarFiltros, exportarCSV, exportarHorasCSV,
+    exportarDetalleTurnosCSV
+  });
+
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-  actualizarAdminUI(); renderTodo();
+  actualizarAdminUI();
+  renderTodo();
 </script>
 </body>
 </html>
