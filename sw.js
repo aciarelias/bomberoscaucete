@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bomberos-caucete-v2';
+const CACHE_NAME = 'bomberos-caucete-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
