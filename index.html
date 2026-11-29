@@ -126,7 +126,7 @@
 <header>
   <div class="header-top">
     <div class="brand">
-      <img id="logoCuartelImg" class="logo-cuartel" alt="Escudo" />
+      <img id="logoCuartelImg" src="logo.jpg" class="logo-cuartel" alt="Escudo" />
       <div>
         <h1>Bomberos Voluntarios de Caucete</h1>
         <small>San Juan · Control de Guardia y Cuerpo Activo</small>
@@ -470,7 +470,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from
     "Sargento": { rango: 11, tipo: "suboficial" },
     "Cabo Primero": { rango: 12, tipo: "suboficial" },
     "Cabo": { rango: 13, tipo: "suboficial" },
-    "Bombero": { rango: 14, tipo: "bombero" }
+    "Bombero": { rango: 14, tipo: "bombero" },
     "Aspirante": { rango: 15, tipo: "bombero" },
     "Cadete": { rango: 16, tipo: "bombero" }
   };
@@ -602,9 +602,10 @@ onAuthStateChanged(auth, (user) => {
     };
   }
 
-  function actualizarReloj() {
+function actualizarReloj() {
     const fh = getFechaHora();
-    document.getElementById("reloj").textContent = `📅 ${fh.fecha} · 🕒 ${fh.hora}`;
+    const el = document.getElementById("reloj");
+    if (el) el.textContent = `📅 ${fh.fecha} · 🕒 ${fh.hora}`;
   }
   actualizarReloj();
   setInterval(actualizarReloj, 1000);
